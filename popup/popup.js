@@ -441,12 +441,15 @@ async function loadData() {
   }
 
   // First check if configured
-  const settings = await chrome.storage.sync.get(['token', 'repos', 'repo', 'pollInterval']);
+  const [settings, { token }] = await Promise.all([
+    chrome.storage.sync.get(['repos', 'repo', 'pollInterval']),
+    chrome.storage.local.get('token')
+  ]);
 
   // Handle both new multi-repo and old single-repo format
   const repos = settings.repos || (settings.repo ? [{ fullName: settings.repo }] : []);
 
-  if (!settings.token || repos.length === 0) {
+  if (!token || repos.length === 0) {
     allPRs = [];
     countsKnown = false;
     updateCounts();
