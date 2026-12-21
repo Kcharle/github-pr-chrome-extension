@@ -715,3 +715,29 @@ a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+
+@media (prefers-color-scheme: dark) {
+  .instructions-header:hover {
+    background-color: var(--bg-hover);
+  }
+
+  .btn-alerts.btn-active {
+    color: var(--accent-fg);
+  }
+
+  .form-notifications {
+    border-top-color: var(--border-secondary);
+  }
+
+  .btn-add-repo:hover {
+    background-color: var(--bg-hover);
+  }
+
+  .save-bar {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .page-footer a {
+    color: var(--accent-fg);
+  }
+}
