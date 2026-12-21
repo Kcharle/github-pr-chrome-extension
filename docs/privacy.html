@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — GitHub PR Monitor</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --accent: #0969da;
+      --border: #d1d9e0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --text: #e6edf3;
+        --muted: #8d96a0;
+        --accent: #4493f8;
+        --border: #30363d;
+      }
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+    }
+    h1 { font-size: 30px; line-height: 1.25; margin: 0 0 4px; }
+    h2 { font-size: 19px; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--border); }
+    p, li { color: var(--text); }
+    .date, footer { color: var(--muted); font-size: 14px; }
+    a { color: var(--accent); }
+    ul { padding-left: 22px; }
+    code { font-size: 0.92em; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy — GitHub PR Monitor</h1>
+    <p class="date">Effective date: December 21, 2026</p>
+
+    <p>GitHub PR Monitor is a Chrome extension that watches GitHub pull requests where you are a reviewer, assignee, or author and shows them in the toolbar popup with optional desktop notifications. It is open source at <a href="https://github.com/Kcharle/github-pr-chrome-extension">github.com/Kcharle/github-pr-chrome-extension</a>.</p>
+
+    <h2>Data the extension handles</h2>
+    <p><strong>GitHub token.</strong> You paste a GitHub personal access token into the extension's settings. The token is stored in Chrome's local extension storage on this device and is sent only to <code>api.github.com</code> as the <code>Authorization</code> header for requests you configure it to make.</p>
+    <p><strong>Settings.</strong> Repository names, your GitHub username, notification preferences, poll interval, and page-tweak toggles are stored in Chrome extension storage. Settings other than the token may sync between your own Chrome profiles through Chrome Sync if you have Chrome Sync enabled.</p>
+    <p><strong>GitHub data.</strong> Pull request titles, authors, comments, review states, commit and CI status, and change counts are fetched from <code>api.github.com</code> and its GraphQL endpoint on your behalf and cached in local extension storage so the popup and notifications can show them.</p>
+    <p><strong>Pages on github.com.</strong> On github.com pull request list pages, the extension's content script reads pull request numbers from the page and asks the extension's background worker for display data (diff counts, reviewers, latest comment author, new-commit status) for repositories you have chosen to monitor. That data comes from GitHub through the background worker; nothing is sent anywhere else.</p>
+
+    <h2>What the developer does not do</h2>
+    <ul>
+      <li>No analytics, tracking, or telemetry.</li>
+      <li>No data is sent to the developer or any server other than <code>api.github.com</code>.</li>
+      <li>No personal data is sold, rented, or shared with third parties.</li>
+      <li>No advertising is shown or used.</li>
+    </ul>
+
+    <h2>Limited use</h2>
+    <p>Data obtained through the extension is used only to provide its single purpose: monitoring your GitHub pull requests and showing the opt-in pull request list tweaks. It is not used or transferred for purposes unrelated to that purpose, or for determining creditworthiness or eligibility for lending.</p>
+
+    <h2>Deleting your data</h2>
+    <p>Click <strong>Disconnect</strong> in the extension's Settings to clear the token and all stored settings and cached data. Removing the extension from Chrome also deletes its stored data.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about this policy: open an issue at <a href="https://github.com/Kcharle/github-pr-chrome-extension/issues">github.com/Kcharle/github-pr-chrome-extension/issues</a>.</p>
+
+    <footer>GitHub PR Monitor is not affiliated with GitHub, Inc.</footer>
+  </main>
+</body>
+</html>
