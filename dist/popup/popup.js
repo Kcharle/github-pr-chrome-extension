@@ -365,10 +365,12 @@ function renderPRs(prs) {
     const orgHeader = document.createElement('div');
     orgHeader.className = 'org-header';
     orgHeader.innerHTML = `
-      <img class="org-icon" src="https://github.com/${ownerName}.png?size=40" alt="${ownerName}" onerror="this.style.display='none'">
+      <img class="org-icon" src="https://github.com/${ownerName}.png?size=40" alt="${ownerName}">
       <span class="org-name">${ownerName}</span>
       <span class="org-count">${org.totalPRs} PR${org.totalPRs !== 1 ? 's' : ''}</span>
     `;
+    const orgIcon = orgHeader.querySelector('.org-icon');
+    orgIcon.addEventListener('error', () => { orgIcon.style.display = 'none'; });
     orgGroup.appendChild(orgHeader);
 
     // Repos within org
