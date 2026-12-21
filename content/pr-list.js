@@ -74,13 +74,21 @@ const decorators = {
       const signature = JSON.stringify([pr.needsMyReview, pr.reviewers.map(r => [r.login, r.state, r.avatarUrl])]);
       const assignees = assigneeElements(row);
       const intact = assignees.every(el => el.classList.contains('prm-hidden')) &&
-        (pr.reviewers.length === 0 || row.querySelector('.prm-reviewers'));
+        (pr.reviewers.length === 0 || row.querySelector('.prm-reviewers')) &&
+        Boolean(pr.needsMyReview) === Boolean(row.querySelector('.prm-needs-label'));
       if (row.dataset.prmReviewers === signature && intact) return;
 
       this.remove(row);
       row.dataset.prmReviewers = signature;
       row.classList.toggle('prm-needs-my-review', Boolean(pr.needsMyReview));
       assignees.forEach(el => el.classList.add('prm-hidden'));
+
+      if (pr.needsMyReview) {
+        const meta = row.querySelector(META_SELECTOR);
+        const anchor = row.querySelector('.prm-last-comment') || row.querySelector('.prm-diff') || meta;
+        if (anchor) anchor.after(createEl('span', 'prm-needs-label', '· Needs your review'));
+      }
+
       if (pr.reviewers.length === 0) return;
 
       const stack = createEl('span', 'prm-reviewers');
@@ -90,6 +98,7 @@ const decorators = {
     },
     remove(row) {
       row.querySelector('.prm-reviewers')?.remove();
+      row.querySelector('.prm-needs-label')?.remove();
       row.querySelectorAll('.prm-hidden').forEach(el => el.classList.remove('prm-hidden'));
       row.classList.remove('prm-needs-my-review');
       delete row.dataset.prmReviewers;
