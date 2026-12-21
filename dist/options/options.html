@@ -7,53 +7,55 @@
   <link rel="stylesheet" href="options.css">
 </head>
 <body class="min-h-screen">
-  <div class="max-w-xl mx-auto px-6 py-12">
+  <div class="max-w-xl mx-auto px-6 py-8">
     <!-- Header -->
-    <header class="text-center mb-10">
-      <div class="logo-icon mb-4 inline-flex items-center justify-center w-14 h-14 rounded-2xl">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <header class="page-header">
+      <div class="page-logo">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 3v12a3 3 0 0 0 3 3h6"/>
           <circle cx="6" cy="3" r="2"/>
           <circle cx="18" cy="18" r="2"/>
           <path d="M15 15l3 3-3 3"/>
         </svg>
       </div>
-      <h1 class="text-2xl font-bold">GitHub PR Monitor</h1>
-      <p class="text-secondary mt-2 text-sm">Configure your settings to start monitoring pull requests</p>
+      <div>
+        <h1 class="page-title">GitHub PR Monitor</h1>
+        <p class="page-subtitle">Configure your settings to start monitoring pull requests</p>
+      </div>
     </header>
 
-    <main class="space-y-5">
+    <main class="space-y-4">
       <!-- Instructions Accordion -->
-      <div class="card overflow-hidden !p-0">
+      <div class="card card-flush">
         <input type="checkbox" id="instructions-toggle" class="instructions-toggle">
-        <label for="instructions-toggle" class="instructions-header flex items-center justify-between gap-3 p-4 cursor-pointer hover-bg transition-colors">
-          <div class="flex items-center gap-3 text-accent font-medium">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <label for="instructions-toggle" class="instructions-header">
+          <span class="instructions-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"/>
               <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
               <line x1="12" y1="17" x2="12.01" y2="17"/>
             </svg>
             How to set up your GitHub token
-          </div>
-          <svg class="w-5 h-5 text-secondary chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          </span>
+          <svg class="instructions-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="6 9 12 15 18 9"/>
           </svg>
         </label>
         <div class="instructions-content">
-          <div class="px-4 pb-4 pt-2 text-sm border-t border-color">
+          <div class="instructions-body">
             <div class="space-y-5">
               <div>
-                <h3 class="font-semibold mb-3 flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-success"></span>
-                  Option 1: Fine-grained token (Recommended)
+                <h3 class="instruction-heading">
+                  <span>Option 1: Fine-grained token</span>
+                  <span class="badge badge-success">Recommended</span>
                 </h3>
-                <ol class="list-decimal list-inside space-y-2 text-secondary ml-1">
+                <ol class="instruction-list">
                   <li>Go to <a href="https://github.com/settings/tokens?type=beta" target="_blank" class="text-accent hover:underline">GitHub Settings → Fine-grained tokens</a></li>
                   <li>Click <strong class="text-primary">Generate new token</strong></li>
                   <li>Name it (e.g., "PR Monitor") and set expiration</li>
                   <li>Under <strong class="text-primary">Repository access</strong>, select repos to monitor</li>
                   <li>Under <strong class="text-primary">Permissions → Repository</strong>:
-                    <ul class="mt-2 ml-5 space-y-1">
+                    <ul class="instruction-sublist">
                       <li>• <code class="code">Pull requests</code> → Read-only</li>
                       <li>• <code class="code">Commit statuses</code> → Read-only (for CI status)</li>
                       <li>• <code class="code">Actions</code> → Read-only (for GitHub Actions status)</li>
@@ -65,27 +67,26 @@
                 </ol>
               </div>
 
-              <div class="flex items-center gap-4 text-muted">
-                <div class="flex-1 h-px bg-current"></div>
-                <span class="text-xs uppercase tracking-wide">or</span>
-                <div class="flex-1 h-px bg-current"></div>
+              <div class="instruction-divider">
+                <div class="instruction-rule"></div>
+                <span>or</span>
+                <div class="instruction-rule"></div>
               </div>
 
               <div>
-                <h3 class="font-semibold mb-3 flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-warning"></span>
-                  Option 2: Classic token
+                <h3 class="instruction-heading">
+                  <span>Option 2: Classic token</span>
                 </h3>
-                <ol class="list-decimal list-inside space-y-2 text-secondary ml-1">
+                <ol class="instruction-list">
                   <li>Go to <a href="https://github.com/settings/tokens" target="_blank" class="text-accent hover:underline">GitHub Settings → Tokens (classic)</a></li>
                   <li>Generate new token with <code class="code">repo</code> scope</li>
                   <li>Copy the token</li>
                 </ol>
               </div>
 
-              <div class="status-success p-3 flex gap-3 items-start rounded-lg">
-                <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                <span class="text-sm"><strong>Tip:</strong> Fine-grained tokens are more secure as they limit access to specific repositories.</span>
+              <div class="tip-callout">
+                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span><strong>Tip:</strong> Fine-grained tokens are more secure as they limit access to specific repositories.</span>
               </div>
             </div>
           </div>
@@ -94,24 +95,20 @@
 
       <!-- Authentication Card -->
       <div class="card">
-        <h2 class="text-base font-semibold flex items-center gap-2 mb-4">
-          <span class="accent-bar"></span>
-          Authentication
-        </h2>
-
-        <div class="mb-4">
-          <label class="block text-xs uppercase tracking-wide text-secondary mb-2">
-            GitHub Personal Access Token
-          </label>
-          <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="input font-mono">
-          <p class="text-xs text-secondary mt-2">See instructions above if you need to generate a token</p>
+        <div class="card-head">
+          <span class="step">1</span>
+          <h2>Authentication</h2>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button type="button" id="validate-token" class="btn">
+        <label class="field-label" for="token">GitHub personal access token</label>
+        <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="input font-mono">
+        <p class="hint">See instructions above if you need to generate a token</p>
+
+        <div class="auth-actions">
+          <button type="button" id="validate-token" class="btn-primary">
             Validate Token
           </button>
-          <button type="button" id="disconnect-btn" class="btn-danger hidden">
+          <button type="button" id="disconnect-btn" class="btn-ghost-danger hidden">
             Disconnect
           </button>
         </div>
@@ -119,35 +116,36 @@
       </div>
 
       <!-- Authenticated sections (hidden until token validated) -->
-      <div id="authenticated-sections" class="space-y-5 hidden">
+      <div id="authenticated-sections" class="space-y-4 hidden">
 
       <!-- Repositories Card -->
       <div class="card" id="repo-section">
-        <h2 class="text-base font-semibold flex items-center gap-2 mb-1">
-          <span class="accent-bar"></span>
-          Monitored Repositories
-        </h2>
-        <p class="text-xs text-secondary mb-4">Add the repositories you want to monitor for pull requests.</p>
+        <div class="card-head">
+          <span class="step">2</span>
+          <h2>Monitored repositories</h2>
+          <span id="selected-repo-count" class="card-head-meta"></span>
+        </div>
+        <p class="card-desc">Add the repositories you want to monitor for pull requests.</p>
 
-        <div id="selected-repos" class="mb-3"></div>
+        <div id="selected-repos" class="repo-list"></div>
 
-        <div id="add-repo-form" class="bg-tertiary rounded-lg p-4 mb-3" style="display: none;">
-          <div class="mb-3">
-            <label class="block text-xs text-secondary mb-1.5">Organization / User</label>
+        <div id="add-repo-form" class="inset-panel" style="display: none;">
+          <div class="form-field">
+            <label class="field-label form-label" for="owner-select">Organization / User</label>
             <select id="owner-select" class="select">
               <option value="">-- Select owner --</option>
             </select>
           </div>
-          <div class="mb-4">
-            <label class="block text-xs text-secondary mb-1.5">Repository</label>
+          <div class="form-field form-field-last">
+            <label class="field-label form-label" for="repo-select">Repository</label>
             <select id="repo-select" class="select" disabled>
               <option value="">-- Select owner first --</option>
             </select>
           </div>
 
-          <div class="mb-4 pt-3 border-t border-color/50">
-            <p class="text-xs text-secondary mb-2 font-medium">Notifications for this repo</p>
-            <div class="flex flex-wrap gap-1.5" id="add-repo-notifications">
+          <div class="form-notifications">
+            <p class="panel-label">Notifications for this repo</p>
+            <div class="pill-list" id="add-repo-notifications">
               <label class="notification-pill" title="Notify when a new PR is opened">
                 <input type="checkbox" id="add-notify-prs" checked>
                 <span>PRs</span>
@@ -177,10 +175,10 @@
                 <span>Status</span>
               </label>
             </div>
-            <p class="text-xs text-muted mt-1.5">Hover for details • Alerts can be adjusted later.</p>
+            <p class="hint">Hover for details • Alerts can be adjusted later.</p>
           </div>
 
-          <div class="flex gap-2">
+          <div class="form-actions">
             <button type="button" id="confirm-add-repo" class="btn-primary" disabled>
               Add Repository
             </button>
@@ -190,8 +188,8 @@
           </div>
         </div>
 
-        <button type="button" id="add-repo-btn" class="btn w-full justify-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" id="add-repo-btn" class="btn btn-add-repo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
@@ -203,19 +201,19 @@
 
       <!-- Notifications Card -->
       <div class="card">
-        <h2 class="text-base font-semibold flex items-center gap-2 mb-4">
-          <span class="accent-bar"></span>
-          Notifications
-        </h2>
+        <div class="card-head">
+          <span class="step">3</span>
+          <h2>Notifications</h2>
+        </div>
 
-        <label class="flex items-center gap-3 cursor-pointer mb-4">
+        <label class="check-row">
           <input type="checkbox" id="notifications-enabled" class="checkbox" checked>
-          <span class="text-sm font-medium">Enable desktop notifications</span>
+          <span>Enable desktop notifications</span>
         </label>
 
-        <div>
-          <label class="block text-xs text-secondary mb-2">Check for updates every</label>
-          <select id="poll-interval" class="select w-auto">
+        <div class="poll-row">
+          <label class="poll-label" for="poll-interval">Check for updates every</label>
+          <select id="poll-interval" class="select poll-select">
             <option value="1">1 minute</option>
             <option value="2" selected>2 minutes</option>
             <option value="5">5 minutes</option>
@@ -223,38 +221,35 @@
           </select>
         </div>
 
-        <p class="text-xs text-muted mt-4">Configure notification types per-repo using the Alerts button above.</p>
+        <p class="card-note">Configure notification types per-repo using the Alerts button above.</p>
       </div>
 
       <!-- Pull Request Page Card -->
       <div class="card">
-        <h2 class="text-base font-semibold flex items-center gap-2 mb-4">
-          <span class="accent-bar"></span>
-          Pull request page
-        </h2>
+        <div class="card-head">
+          <h2>Pull request page tweaks</h2>
+        </div>
 
-        <div id="pr-list-settings" class="space-y-3"></div>
+        <div id="pr-list-settings" class="tweak-list"></div>
 
-        <p class="text-xs text-muted mt-4">Applies to the pull request list of monitored repositories. Changes save immediately.</p>
+        <p class="card-note">Applies to the pull request list of monitored repositories. Changes save immediately.</p>
       </div>
 
-      <!-- Save Button -->
-      <div class="flex items-center gap-4 pt-2">
-        <button type="button" id="save-btn" class="btn-primary px-6 py-3 font-semibold">
+      <!-- Save Bar -->
+      <div class="save-bar">
+        <div id="save-status" aria-live="polite"></div>
+        <button type="button" id="save-btn" class="btn-primary save-btn">
           Save Settings
         </button>
-        <div id="save-status"></div>
       </div>
 
       </div><!-- End authenticated-sections -->
     </main>
 
     <!-- Footer -->
-    <footer class="text-center mt-12 pt-6 border-t border-color">
-      <p class="text-xs text-muted">GitHub PR Monitor v1.2.0</p>
-      <p class="text-xs text-muted mt-1">
-        Maintained by <a href="https://github.com/Kcharle" target="_blank" class="text-accent hover:underline">@Kcharle</a>
-      </p>
+    <footer class="page-footer">
+      <p>GitHub PR Monitor v1.2.0</p>
+      <p>Maintained by <a href="https://github.com/Kcharle" target="_blank" class="text-accent hover:underline">@Kcharle</a></p>
     </footer>
   </div>
   <script src="../lib/pr-list-settings.js"></script>
