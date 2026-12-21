@@ -12,10 +12,15 @@ const settingsBtn = document.getElementById('settings-btn');
 const openSettingsBtn = document.getElementById('open-settings');
 const retryBtn = document.getElementById('retry-btn');
 const filterToggle = document.getElementById('filter-toggle');
+const prTotalEl = document.getElementById('pr-total');
+const footerEl = document.getElementById('popup-footer');
+const footerSeparatorEl = footerEl.querySelector('.footer-separator');
+const filterCountEls = filterToggle.querySelectorAll('[data-filter-count]');
 
 // Current filter and all PRs cache
 let currentFilter = 'all';
 let allPRs = [];
+let countsKnown = false;
 
 // Load saved filter preference
 async function loadFilterPreference() {
@@ -77,15 +82,31 @@ function filterPRs(prs) {
   return prs;
 }
 
+function updateCounts() {
+  const totals = {
+    all: allPRs.length,
+    mine: allPRs.filter(pr => pr.isAuthor).length,
+    others: allPRs.filter(pr => !pr.isAuthor).length
+  };
+  filterCountEls.forEach(el => {
+    el.textContent = countsKnown ? String(totals[el.dataset.filterCount]) : '';
+  });
+  prTotalEl.textContent = countsKnown && allPRs.length
+    ? `· ${allPRs.length} PR${allPRs.length === 1 ? '' : 's'}`
+    : '';
+}
+
 // Apply filter and re-render
 function applyFilter() {
   const filtered = filterPRs(allPRs);
+  updateCounts();
 
   if (filtered.length === 0 && allPRs.length > 0) {
-    // Show a filtered-empty message
+    // Show a filtered-empty notice
     prListEl.innerHTML = `
-      <div class="state empty" style="display: flex; min-height: 150px;">
-        <p style="opacity: 0.6; font-size: 13px;">No ${currentFilter === 'mine' ? 'authored' : 'review'} PRs</p>
+      <div class="filtered-empty">
+        <p class="filtered-empty-title">No ${currentFilter === 'mine' ? 'authored' : 'review'} PRs</p>
+        <p class="filtered-empty-hint">Change the filter above to see other PRs.</p>
       </div>
     `;
     showState('list');
@@ -149,17 +170,15 @@ function escapeHtml(text) {
 
 // Create PR card HTML
 function createPRCard(pr) {
-  // Determine role badge
-  let roleBadge = '';
+  let roleText;
   if (pr.isAuthor) {
-    roleBadge = '<span class="badge badge-author">owner</span>';
+    roleText = 'Owner';
+  } else if (pr.isReviewer && pr.isAssignee) {
+    roleText = 'Reviewer · Assignee';
+  } else if (pr.isReviewer) {
+    roleText = 'Reviewer';
   } else {
-    const roleText = pr.isReviewer && pr.isAssignee
-      ? 'both'
-      : pr.isReviewer
-        ? 'reviewer'
-        : 'assignee';
-    roleBadge = `<span class="badge badge-role">${roleText}</span>`;
+    roleText = 'Assignee';
   }
 
   // Build activity indicators
@@ -173,7 +192,7 @@ function createPRCard(pr) {
     activityItems.push(`
       <span class="activity-item ${ciClass}" title="CI: ${pr.ciStatus}">
         ${ciIcon}
-        <span>${ciText}</span>
+        <span><span class="activity-unit">CI</span> ${ciText}</span>
       </span>
     `);
   }
@@ -188,7 +207,7 @@ function createPRCard(pr) {
     activityItems.push(`
       <span class="activity-item ${reviewClass}" title="Reviews: ${pr.reviewState}">
         ${reviewIcon}
-        <span>${reviewText}</span>
+        <span><span class="activity-unit">Reviews</span> ${reviewText}</span>
       </span>
     `);
   }
@@ -196,11 +215,11 @@ function createPRCard(pr) {
   // Comments
   if (pr.commentCount && pr.commentCount > 0) {
     activityItems.push(`
-      <span class="activity-item" title="${pr.commentCount} comments">
+      <span class="activity-item comments" title="${pr.commentCount} comments">
         <svg viewBox="0 0 16 16" fill="currentColor">
           <path d="M1 2.75C1 1.784 1.784 1 2.75 1h10.5c.966 0 1.75.784 1.75 1.75v7.5A1.75 1.75 0 0113.25 12H9.06l-2.573 2.573A1.458 1.458 0 014 13.543V12H2.75A1.75 1.75 0 011 10.25v-7.5z"/>
         </svg>
-        <span>${pr.commentCount}</span>
+        <span>${pr.commentCount} ${pr.commentCount === 1 ? 'comment' : 'comments'}</span>
       </span>
     `);
   }
@@ -209,34 +228,46 @@ function createPRCard(pr) {
     ? `<div class="pr-activity">${activityItems.join('')}</div>`
     : '';
 
-  const isHighlighted = highlightedPRs[pr.id];
+  const isHighlighted = Boolean(highlightedPRs[pr.id]);
+  const reasonText = isHighlighted ? formatActivityReason(highlightedPRs[pr.id]) : '';
+  const reasonChip = isHighlighted
+    ? `<span class="pr-reason" title="${escapeHtml(reasonText)}">${escapeHtml(reasonText)}</span>`
+    : '';
+
   const card = document.createElement('div');
   card.className = `pr-card${isHighlighted ? ' highlighted' : ''}`;
-  if (isHighlighted) {
-    card.setAttribute('data-activity', formatActivityReason(highlightedPRs[pr.id]));
-  }
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
   card.innerHTML = `
     <div class="pr-header">
       <img class="pr-avatar" src="${pr.authorAvatar}" alt="${pr.author}">
       <div class="pr-info">
-        <div class="pr-title">${escapeHtml(pr.title)}</div>
+        <div class="pr-title-row">
+          <div class="pr-title">${escapeHtml(pr.title)}</div>
+          ${reasonChip}
+        </div>
         <div class="pr-meta">
           <span class="pr-author">@${pr.author}</span>
+          <span class="pr-sep">·</span>
           <span class="pr-number">#${pr.number}</span>
-          <div class="pr-badges">
-            <span class="badge ${pr.isDraft ? 'badge-draft' : 'badge-ready'}">
-              ${pr.isDraft ? 'Draft' : 'Ready'}
-            </span>
-            ${roleBadge}
-          </div>
+          <span class="pr-sep">·</span>
+          <span class="pr-role">${roleText}</span>
+          <span class="badge ${pr.isDraft ? 'badge-draft' : 'badge-ready'} pr-state-chip">
+            ${pr.isDraft ? 'Draft' : 'Ready'}
+          </span>
         </div>
         ${activityHtml}
       </div>
     </div>
   `;
 
-  card.addEventListener('click', () => {
-    chrome.tabs.create({ url: pr.url });
+  const openPR = () => chrome.tabs.create({ url: pr.url });
+  card.addEventListener('click', openPR);
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openPR();
+    }
   });
 
   return card;
@@ -246,17 +277,20 @@ function createPRCard(pr) {
 function getCIIcon(status) {
   switch (status) {
     case 'success':
-      return `<svg viewBox="0 0 16 16" fill="currentColor">
-        <path d="M8 16A8 8 0 108 0a8 8 0 000 16zm3.78-9.72a.75.75 0 00-1.06-1.06L6.75 9.19 5.28 7.72a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.06 0l4.5-4.5z"/>
+      return `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="8" cy="8" r="6.5"/>
+        <path d="m5.2 8.2 2 2 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
     case 'failure':
-      return `<svg viewBox="0 0 16 16" fill="currentColor">
-        <path d="M2.343 13.657A8 8 0 1113.657 2.343 8 8 0 012.343 13.657zM6.03 4.97a.75.75 0 00-1.06 1.06L6.94 8 4.97 9.97a.75.75 0 101.06 1.06L8 9.06l1.97 1.97a.75.75 0 101.06-1.06L9.06 8l1.97-1.97a.75.75 0 10-1.06-1.06L8 6.94 6.03 4.97z"/>
+      return `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="8" cy="8" r="6.5"/>
+        <path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke-linecap="round"/>
       </svg>`;
     case 'pending':
     default:
-      return `<svg viewBox="0 0 16 16" fill="currentColor">
-        <path d="M8 4a4 4 0 100 8 4 4 0 000-8z"/>
+      return `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="8" cy="8" r="5.5"/>
+        <circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/>
       </svg>`;
   }
 }
@@ -348,6 +382,9 @@ function renderPRs(prs) {
       // Repo header (clickable to collapse)
       const repoHeader = document.createElement('div');
       repoHeader.className = 'repo-header';
+      repoHeader.tabIndex = 0;
+      repoHeader.setAttribute('role', 'button');
+      repoHeader.setAttribute('aria-expanded', 'true');
       repoHeader.innerHTML = `
         <svg class="repo-chevron" viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
           <path d="M12.78 6.22a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06 0L3.22 7.28a.75.75 0 011.06-1.06L8 9.94l3.72-3.72a.75.75 0 011.06 0z"/>
@@ -371,9 +408,17 @@ function renderPRs(prs) {
 
       repoGroup.appendChild(prContainer);
 
-      // Toggle collapse on header click
-      repoHeader.addEventListener('click', () => {
-        repoGroup.classList.toggle('collapsed');
+      // Toggle collapse on header click or keyboard
+      const toggleRepo = () => {
+        const collapsed = repoGroup.classList.toggle('collapsed');
+        repoHeader.setAttribute('aria-expanded', String(!collapsed));
+      };
+      repoHeader.addEventListener('click', toggleRepo);
+      repoHeader.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleRepo();
+        }
       });
 
       orgGroup.appendChild(repoGroup);
@@ -405,6 +450,9 @@ async function loadData() {
   const repos = settings.repos || (settings.repo ? [{ fullName: settings.repo }] : []);
 
   if (!token || repos.length === 0) {
+    allPRs = [];
+    countsKnown = false;
+    updateCounts();
     showState('not-configured');
     return;
   }
@@ -427,6 +475,7 @@ async function loadData() {
       // Calculate next refresh time
       const nextRefresh = lastUpdated + (pollInterval * 60 * 1000);
       updateNextRefresh(nextRefresh);
+      syncFooter();
     }
 
     if (error) {
@@ -437,28 +486,37 @@ async function loadData() {
 
     if (!prs || prs.length === 0) {
       allPRs = [];
+      countsKnown = true;
+      updateCounts();
       showState('empty');
       return;
     }
 
     allPRs = prs;
+    countsKnown = true;
     applyFilter();
   });
 }
 
-// Format time as HH:MM:SS AM/PM
+// Format time as HH:MM AM/PM
 function formatTime(timestamp) {
   const date = new Date(timestamp);
   return date.toLocaleTimeString([], {
     hour: 'numeric',
-    minute: '2-digit',
-    second: '2-digit'
+    minute: '2-digit'
   });
 }
 
 // Update next refresh time display
 function updateNextRefresh(nextRefreshTime) {
-  nextRefreshEl.textContent = `Next at ${formatTime(nextRefreshTime)}`;
+  nextRefreshEl.textContent = `Next ${formatTime(nextRefreshTime)}`;
+}
+
+function syncFooter() {
+  const hasUpdated = lastUpdatedEl.textContent.trim() !== '';
+  const hasNext = nextRefreshEl.textContent.trim() !== '';
+  footerSeparatorEl.style.display = (hasUpdated && hasNext) ? '' : 'none';
+  footerEl.style.display = (hasUpdated || hasNext) ? '' : 'none';
 }
 
 // Refresh PRs
@@ -506,34 +564,5 @@ filterToggle.addEventListener('click', (e) => {
   applyFilter();
 });
 
-// PR list page toggles: independent on/off pills, saved straight to sync storage (shared with options)
-const prListTogglesEl = document.getElementById('pr-list-toggles');
-
-prListTogglesEl.innerHTML = PR_LIST_SETTINGS.map(({ key, label, description }) =>
-  `<button class="filter-btn" data-pr-list-setting="${key}" title="${description}" aria-pressed="false">${label}</button>`
-).join('');
-
-async function loadPRListToggles() {
-  const values = await chrome.storage.sync.get(PR_LIST_SETTING_KEYS);
-  prListTogglesEl.querySelectorAll('[data-pr-list-setting]').forEach(btn => {
-    const on = values[btn.dataset.prListSetting] === true;
-    btn.classList.toggle('active', on);
-    btn.setAttribute('aria-pressed', on);
-  });
-}
-
-prListTogglesEl.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-pr-list-setting]');
-  if (!btn) return;
-  chrome.storage.sync.set({ [btn.dataset.prListSetting]: !btn.classList.contains('active') });
-});
-
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'sync' && PR_LIST_SETTING_KEYS.some(key => key in changes)) {
-    loadPRListToggles();
-  }
-});
-
 // Initialize
-loadPRListToggles();
 loadFilterPreference().then(() => loadData());

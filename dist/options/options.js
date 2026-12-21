@@ -285,7 +285,9 @@ document.addEventListener('click', (e) => {
     const el = document.getElementById(`repo-settings-${safeId}`);
     if (el) {
       el.classList.toggle('hidden');
-      btn.classList.toggle('btn-active');
+      const isOpen = !el.classList.contains('hidden');
+      btn.classList.toggle('btn-active', isOpen);
+      btn.setAttribute('aria-expanded', String(isOpen));
     }
   }
 });
@@ -299,10 +301,21 @@ document.addEventListener('change', (e) => {
   }
 });
 
+function updateRepoCount() {
+  const el = document.getElementById('selected-repo-count');
+  if (el) {
+    el.textContent = selectedRepos.length
+      ? `${selectedRepos.length} repo${selectedRepos.length === 1 ? '' : 's'}`
+      : '';
+  }
+}
+
 function renderSelectedRepos() {
+  updateRepoCount();
+
   if (selectedRepos.length === 0) {
     selectedReposEl.innerHTML = `
-      <div class="text-center py-6 px-4 text-secondary text-sm border-2 border-dashed border-color rounded-lg">
+      <div class="repo-empty">
         No repositories selected. Click "Add Repository" to get started.
       </div>
     `;
@@ -323,35 +336,36 @@ function renderSelectedRepos() {
     const n = repo.notifications;
 
     html += `
-      <div class="bg-tertiary rounded-lg p-3 mb-2 last:mb-0">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <svg class="text-secondary shrink-0" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
-              <path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 110-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 01-1.072 1.05A2.495 2.495 0 012 11.5v-9zm10.5-1V9h-8c-.356 0-.694.074-1 .208V2.5a1 1 0 011-1h8z"/>
-            </svg>
-            <span class="font-mono text-sm truncate">
-              <span class="text-secondary">${repo.owner}/</span><span class="font-medium">${repo.name}</span>
-            </span>
-            ${repo.isPrivate ? '<span class="badge badge-warning ml-1 text-[10px]">PRIVATE</span>' : ''}
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" class="btn text-xs py-1.5 px-3 flex items-center gap-1.5 repo-settings-btn" data-repoid="${safeId}" title="Configure notification alerts for this repo">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+      <div class="repo-row">
+        <div class="repo-top">
+          <svg class="repo-entry-icon" viewBox="0 0 16 16" width="15" height="15" fill="currentColor">
+            <path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 110-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 01-1.072 1.05A2.495 2.495 0 012 11.5v-9zm10.5-1V9h-8c-.356 0-.694.074-1 .208V2.5a1 1 0 011-1h8z"/>
+          </svg>
+          <span class="repo-name">
+            <span class="repo-owner">${repo.owner}/</span><span class="repo-short">${repo.name}</span>
+          </span>
+          ${repo.isPrivate ? '<span class="badge badge-warning">Private</span>' : ''}
+          <div class="repo-actions">
+            <button type="button" class="btn-alerts repo-settings-btn" data-repoid="${safeId}" title="Configure notification alerts for this repo" aria-expanded="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
               </svg>
               <span>Alerts</span>
+              <svg class="alerts-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
             </button>
-            <button type="button" class="btn btn-delete text-xs py-1.5 px-2" data-remove="${repo.fullName}" title="Remove this repository">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <button type="button" class="btn-trash" data-remove="${repo.fullName}" title="Remove this repository" aria-label="Remove this repository">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
               </svg>
             </button>
           </div>
         </div>
-        <div class="repo-notifications hidden mt-3 pt-3 border-t border-color" id="repo-settings-${safeId}">
-          <div class="text-[10px] uppercase tracking-wider mb-2 text-muted font-medium">Notifications for this repo</div>
-          <div class="flex flex-wrap gap-1.5">
+        <div class="repo-notifications hidden" id="repo-settings-${safeId}">
+          <div class="panel-label">Notifications for this repo</div>
+          <div class="pill-list">
             <label class="notification-pill" title="Notify when a new PR is opened">
               <input type="checkbox" class="repo-notify-toggle" data-repo="${repo.fullName}" data-type="newPRs" ${n.newPRs ? 'checked' : ''}>
               <span>PRs</span>
@@ -500,13 +514,19 @@ async function loadSettings() {
   }
 }
 
+const statusIcons = {
+  success: '<svg class="status-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="m5.2 8.2 2 2 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  error: '<svg class="status-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" stroke-linecap="round"/></svg>'
+};
+
 function showStatus(element, message, type) {
   const styles = {
     success: 'status status-success',
     error: 'status status-error',
     loading: 'status status-warning'
   };
-  element.innerHTML = message;
+  const plain = String(message).replace(/^[✓✗]\s*/, '');
+  element.innerHTML = type === 'loading' ? message : `${statusIcons[type] || ''}${plain}`;
   element.className = styles[type] || 'status';
   element.style.display = 'flex';
 }
@@ -586,11 +606,11 @@ const prListSettingsEl = document.getElementById('pr-list-settings');
 
 function renderPRListSettings() {
   prListSettingsEl.innerHTML = PR_LIST_SETTINGS.map(({ key, label, description }) => `
-    <label class="flex items-start gap-3 cursor-pointer">
-      <input type="checkbox" class="checkbox mt-0.5" data-pr-list-setting="${key}">
-      <span>
-        <span class="block text-sm font-medium">${label}</span>
-        <span class="block text-xs text-muted">${description}</span>
+    <label class="tweak-row">
+      <input type="checkbox" class="checkbox" data-pr-list-setting="${key}">
+      <span class="tweak-text">
+        <span class="tweak-title">${label}</span>
+        <span class="tweak-desc">${description}</span>
       </span>
     </label>
   `).join('');

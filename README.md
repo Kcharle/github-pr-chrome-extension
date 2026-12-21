@@ -11,7 +11,7 @@ A Chrome extension that monitors GitHub pull requests where you're a reviewer, a
 - **Activity Tracking**: Monitor comments, reviews, CI/Actions status, and PR state changes
 - **Smart Notifications**: Batched desktop notifications to avoid spam, with per-repo controls
 - **Author Tracking**: Track PRs you authored with visual distinction (Owner badge)
-- **Filter Views**: Quick toggle between All / Mine / Others PRs in the popup
+- **Filter Views**: Quick toggle between All / Me / Others PRs in the popup, with counts
 - **Collapsible Sections**: Organize PRs by organization and repository
 - **Dark Mode**: Automatic theme switching based on system preference
 - **Badge Count**: At-a-glance PR count on the extension icon (updates with filter)
@@ -108,17 +108,19 @@ All three tweaks on [kubernetes/kubernetes](https://github.com/kubernetes/kubern
 
 Click the extension icon to see your PRs organized by organization and repository:
 
-| Badge | Meaning |
-|-------|---------|
+| Status | Meaning |
+|--------|---------|
 | 🟢 **Ready** | Ready for review |
 | 🟡 **Draft** | Draft PR |
-| 🔵 **Author** | PR you created |
-| ⚪ **Reviewer/Assignee** | Your role on the PR |
+| **Owner** | PR you created |
+| **Reviewer** / **Assignee** | Your role on the PR |
 
-**Activity indicators** show:
-- ✅/❌/⏳ CI status
-- 👍/🔄/💬 Review status
-- 💬 Comment count
+**Activity indicators** show word + number:
+- `CI 3/3`, `CI 3/5`, `CI 1/3` for CI status
+- `Reviews 2/2`, `Reviews 1/2`, `Reviews 0/1` for review status
+- `7 comments` for comment count
+
+Highlighted cards show the reason (for example `New comment` or `CI failed & New review`).
 
 **Filter toggle**: Switch between **All** / **Me** (authored) / **Others** (reviewing)
 
@@ -144,10 +146,10 @@ The extension icon shows:
 
 ### Pull Request Page Tweaks
 
-Opt-in changes to the pull request list on github.com, for monitored repositories only. Toggle them under **Page tweaks** in the popup or the **Pull request page** card in Settings; both save immediately and apply to open tabs without a reload.
+Opt-in changes to the pull request list on github.com, for monitored repositories only. Toggle them under **Pull request page tweaks** in Settings; changes save immediately and apply to open tabs without a reload.
 
 - **Line diffs**: `+123 −45` next to each PR's opened time
-- **Reviewers**: reviewer avatars replace the assignee avatars, each with a dot for its state (green approved, red changes requested, grey commented, hollow amber pending). Rows turn amber when a PR needs your review: you're a requested reviewer, or you commented or requested changes and new commits have landed since. The new-commits check needs `Contents` → Read-only on fine-grained tokens
+- **Reviewers**: reviewer avatars replace the assignee avatars, each with a dot for its state (green approved, red changes requested, grey commented, filled amber pending). Rows turn amber and show a **Needs your review** label when a PR needs your review: you're a requested reviewer, or you commented or requested changes and new commits have landed since. The new-commits check needs `Contents` → Read-only on fine-grained tokens
 - **Last comment**: when the latest comment or review was left and who left it, bots included
 
 The data comes from one GitHub GraphQL request per page, made by the extension's background worker, so your token never reaches the page.

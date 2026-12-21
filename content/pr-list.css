@@ -9,7 +9,7 @@
 }
 
 .prm-sep {
-  margin: 0 2px 0 4px;
+  margin: 0 4px;
   font-weight: normal;
 }
 
@@ -82,11 +82,17 @@
   position: absolute;
   right: -2px;
   bottom: -2px;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   box-sizing: border-box;
-  box-shadow: 0 0 0 1.5px var(--bgColor-default, #fff);
+  box-shadow: 0 0 0 2px var(--bgColor-default, #fff);
+}
+
+.prm-reviewer:focus-visible {
+  outline: 2px solid var(--fgColor-accent, #0969da);
+  outline-offset: 2px;
+  border-radius: 50%;
 }
 
 .prm-state-approved .prm-state-dot {
@@ -103,12 +109,32 @@
 }
 
 .prm-state-pending .prm-state-dot {
-  background: var(--bgColor-default, #fff);
-  border: 2px solid var(--fgColor-attention, #9a6700);
+  background: var(--fgColor-attention, #9a6700);
 }
 
 /* Needs my review: amber, since GitHub already uses a blue left bar for unread rows */
 .prm-needs-my-review {
   background-color: var(--bgColor-attention-muted, rgba(212, 167, 44, 0.1)) !important;
   box-shadow: inset 3px 0 0 var(--borderColor-attention-emphasis, #9a6700);
+}
+
+.prm-needs-label {
+  margin: 0 4px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--fgColor-attention, #9a6700);
+}
+
+@media (prefers-color-scheme: dark) {
+  .prm-needs-my-review {
+    background-color: rgba(210, 153, 34, 0.1) !important;
+  }
+
+  .prm-needs-label {
+    color: #e3b341;
+  }
+
+  .prm-state-pending .prm-state-dot {
+    background: #e3b341;
+  }
 }
