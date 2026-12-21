@@ -291,22 +291,18 @@ main {
   @apply flex gap-1 ml-auto;
 }
 
-.badge {
-  @apply text-[9px] font-medium px-1.5 py-0.5 rounded uppercase tracking-wide;
-}
-
 .badge-ready {
-  background-color: var(--success-subtle);
-  color: var(--success);
+  background-color: var(--success-bg);
+  color: var(--success-fg);
 }
 
 .badge-draft {
-  background-color: var(--warning-subtle);
-  color: var(--warning);
+  background-color: var(--warning-bg);
+  color: var(--warning-fg);
 }
 
 .badge-role {
-  background-color: var(--bg-tertiary);
+  background-color: var(--bg-secondary);
   color: var(--text-secondary);
 }
 

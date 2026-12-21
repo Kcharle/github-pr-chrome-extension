@@ -45,7 +45,7 @@
 
 /* Hover background */
 .hover-bg:hover {
-  background-color: var(--bg-tertiary);
+  background-color: var(--bg-hover);
 }
 
 /* Delete button */
@@ -89,14 +89,17 @@
 
 /* Button variants */
 .btn-primary {
-  @apply inline-flex items-center justify-center px-4 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer;
+  @apply inline-flex items-center justify-center px-4 text-sm font-medium transition-colors cursor-pointer;
+  height: 32px;
+  border-radius: var(--radius-sm);
   background-color: var(--accent);
   color: white;
-  border: none;
+  border: 1px solid var(--accent);
 }
 
 .btn-primary:hover {
   background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .btn-primary:disabled {
@@ -105,10 +108,12 @@
 }
 
 .btn-danger {
-  @apply inline-flex items-center justify-center px-4 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer;
-  background-color: var(--error-subtle);
-  color: var(--error);
-  border: none;
+  @apply inline-flex items-center justify-center px-4 text-sm font-medium transition-colors cursor-pointer;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background-color: var(--danger-bg);
+  color: var(--danger-fg);
+  border: 1px solid transparent;
 }
 
 .btn-danger:hover {
@@ -117,13 +122,15 @@
 }
 
 .btn-ghost {
-  @apply inline-flex items-center justify-center px-4 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer;
+  @apply inline-flex items-center justify-center px-4 text-sm font-medium transition-colors cursor-pointer;
+  height: 32px;
+  border-radius: var(--radius-sm);
   background-color: transparent;
   color: var(--text-secondary);
   border: none;
 }
 
 .btn-ghost:hover {
-  background-color: var(--bg-tertiary);
+  background-color: var(--bg-hover);
   color: var(--text-primary);
 }
