@@ -205,9 +205,11 @@ The data comes from one GitHub GraphQL request per page, made by the extension's
 This extension:
 - Only communicates with `api.github.com`
 - Runs a script on `github.com` pages only to apply the opt-in PR page tweaks; it reads PR numbers from the page and sends nothing elsewhere
-- Stores your token locally in Chrome's secure storage
+- Stores your token in local Chrome extension storage on this device; other settings may sync through Chrome Sync if enabled
 - Does not collect or transmit any analytics
 - Is fully open source
+
+See [PRIVACY.md](PRIVACY.md) for the full policy.
 
 ## Development
 

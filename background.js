@@ -53,13 +53,26 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   }
 });
 
+// Tokens used to live in sync storage, which copies them across the user's Chrome profiles.
+async function migrateTokenToLocal() {
+  const { token } = await chrome.storage.sync.get('token');
+  if (!token) return;
+  const local = await chrome.storage.local.get('token');
+  if (!local.token) await chrome.storage.local.set({ token });
+  await chrome.storage.sync.remove('token');
+}
+
 // Initialize extension
 async function initializeExtension() {
-  const settings = await chrome.storage.sync.get(['token', 'repos', 'repo', 'username', 'pollInterval']);
+  await migrateTokenToLocal();
+  const [settings, { token }] = await Promise.all([
+    chrome.storage.sync.get(['repos', 'repo', 'username', 'pollInterval']),
+    chrome.storage.local.get('token')
+  ]);
 
   const repos = settings.repos || (settings.repo ? [{ fullName: settings.repo }] : []);
 
-  if (!settings.token || repos.length === 0) {
+  if (!token || repos.length === 0) {
     console.log('Extension not configured yet');
     chrome.action.setBadgeText({ text: '?' });
     chrome.action.setBadgeBackgroundColor({ color: '#6e7681' });
@@ -91,15 +104,18 @@ async function initializeExtension() {
 
 // Fetch PRs from GitHub
 async function fetchAndStorePRs() {
-  const settings = await chrome.storage.sync.get([
-    'token', 'repos', 'repo', 'username',
-    'includeAuthored', 'notificationsEnabled',
-    'notifyNewPRs', 'notifyComments', 'notifyReviews', 'notifyCIFailure'
+  const [settings, { token }] = await Promise.all([
+    chrome.storage.sync.get([
+      'repos', 'repo', 'username',
+      'includeAuthored', 'notificationsEnabled',
+      'notifyNewPRs', 'notifyComments', 'notifyReviews', 'notifyCIFailure'
+    ]),
+    chrome.storage.local.get('token')
   ]);
 
   const repos = settings.repos || (settings.repo ? [{ fullName: settings.repo }] : []);
 
-  if (!settings.token || repos.length === 0 || !settings.username) {
+  if (!token || repos.length === 0 || !settings.username) {
     return;
   }
 
@@ -108,7 +124,7 @@ async function fetchAndStorePRs() {
     const allPRs = [];
     for (const repo of repos) {
       const repoPRs = await fetchPRsForRepo(
-        settings.token,
+        token,
         repo.fullName,
         settings.username,
         settings.includeAuthored !== false
@@ -132,7 +148,7 @@ async function fetchAndStorePRs() {
     const prs = Array.from(prMap.values());
 
     // Fetch activity data (reviews, CI status) for each PR
-    await fetchActivityData(settings.token, prs);
+    await fetchActivityData(token, prs);
 
     // Sort by updated time
     prs.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
@@ -513,8 +529,11 @@ async function fetchPRListData(repoFullName, numbers, sender) {
     return { ok: false, error: 'bad-sender' };
   }
 
-  const settings = await chrome.storage.sync.get(['token', 'repos', 'username']);
-  if (!settings.token) return { ok: false, error: 'not-configured' };
+  const [settings, { token }] = await Promise.all([
+    chrome.storage.sync.get(['repos', 'username']),
+    chrome.storage.local.get('token')
+  ]);
+  if (!token) return { ok: false, error: 'not-configured' };
   // URLs aren't case-sensitive on GitHub, so /Acme/Repo/pulls and a stored acme/repo must match
   if (!(settings.repos || []).some(r => r.fullName?.toLowerCase() === repoFullName.toLowerCase())) {
     return { ok: false, error: 'not-monitored' };
@@ -553,7 +572,7 @@ async function fetchPRListData(repoFullName, numbers, sender) {
 
     const response = await fetch(`${GITHUB_API}/graphql`, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${settings.token}`, 'Content-Type': 'application/json' },
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, variables: { owner, name } })
     });
     if (!response.ok) return { ok: false, error: `http-${response.status}` };

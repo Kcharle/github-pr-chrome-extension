@@ -87,11 +87,9 @@ validateTokenBtn.addEventListener('click', async () => {
     disconnectBtn.classList.remove('hidden');
     authenticatedSections.classList.remove('hidden');
 
-    // Auto-save the token and username
-    await chrome.storage.sync.set({
-      token,
-      username: currentUser.login
-    });
+    // Auto-save the token locally and the username in sync
+    await chrome.storage.local.set({ token });
+    await chrome.storage.sync.set({ username: currentUser.login });
 
     // Close instructions accordion on successful auth
     const instructionsToggle = document.getElementById('instructions-toggle');
@@ -407,7 +405,6 @@ saveBtn.addEventListener('click', async () => {
   }
 
   const settings = {
-    token,
     repos: selectedRepos,
     username: currentUser?.login || '',
     includeAuthored: true, // Always include authored PRs (filter in popup)
@@ -416,6 +413,7 @@ saveBtn.addEventListener('click', async () => {
   };
 
   try {
+    await chrome.storage.local.set({ token });
     await chrome.storage.sync.set(settings);
     showStatus(saveStatus, '✓ Settings saved! Loading PRs...', 'success');
 
@@ -435,19 +433,22 @@ saveBtn.addEventListener('click', async () => {
 // Load saved settings
 async function loadSettings() {
   try {
-    const settings = await chrome.storage.sync.get([
-      'token', 'repos', 'repo', 'username',
-      'notificationsEnabled', 'pollInterval'
+    const [settings, { token }] = await Promise.all([
+      chrome.storage.sync.get([
+        'repos', 'repo', 'username',
+        'notificationsEnabled', 'pollInterval'
+      ]),
+      chrome.storage.local.get('token')
     ]);
 
     // Expand instructions if no token is configured
     const instructionsToggle = document.getElementById('instructions-toggle');
-    if (!settings.token && instructionsToggle) {
+    if (!token && instructionsToggle) {
       instructionsToggle.checked = true;
     }
 
-    if (settings.token) {
-      tokenInput.value = settings.token;
+    if (token) {
+      tokenInput.value = token;
       disconnectBtn.classList.remove('hidden');
       authenticatedSections.classList.remove('hidden');
     } else {
@@ -490,7 +491,7 @@ async function loadSettings() {
 
     renderSelectedRepos();
 
-    if (settings.token) {
+    if (token) {
       validateTokenBtn.click();
     }
 
